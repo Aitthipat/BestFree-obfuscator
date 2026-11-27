@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POTATO HUB | Lua Script Obfuscator</title>
+  <style>
+    :root {
+      --bg: #0b0b0b;
+      --panel: #141414;
+      --box: #1c1c1c;
+      --fg: #ffffff;
+      --muted: #9a9a9a;
+      --border: #ffffff;
+      --border-dim: #3a3a3a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 16px 48px rgba(255, 255, 255, 0.06);
+    }
+
+    .header {
+      background: var(--fg);
+      color: var(--bg);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--bg);
+      color: var(--fg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .content {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--fg);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 7px 13px;
+      border: 1px solid var(--fg);
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+      background: #222222 !important;
+      color: #888888 !important;
+      border-color: #444444 !important;
+    }
+
+    .btn-light {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .btn-light:hover:not(:disabled) {
+      background: #e4e4e4;
+    }
+
+    .btn-dark {
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    .btn-dark:hover:not(:disabled) {
+      background: #242424;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      background: var(--box);
+      color: var(--fg);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--fg);
+    }
+
+    textarea::placeholder {
+      color: var(--muted);
+    }
+
+    .obf-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      background: var(--fg);
+      color: var(--bg);
+      border: 1.5px solid var(--fg);
+    }
+
+    .obf-btn:hover:not(:disabled) {
+      background: #e6e6e6;
+    }
+
+    .footer-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .status-tag {
+      color: var(--fg);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="brand">🥔 POTATO HUB</div>
+      <div class="badge">Protected by POTATO HUB</div>
+    </header>
+
+    <div class="content">
+      <!-- ช่องที่ 1: สคริปต์ดิบ -->
+      <section>
+        <div class="section-top">
+          <label for="rawInput" class="label">1. ใส่สคริปต์ดิบ (Raw Script)</label>
+          <div class="btn-group">
+            <button type="button" id="clearBtn" class="btn-dark">เคลียร์ (Clear)</button>
+            <button type="button" id="pasteBtn" class="btn-light">วางจากคลิปบอร์ด (Paste)</button>
+          </div>
+        </div>
+        <textarea id="rawInput" placeholder="-- วางโค้ด Lua ดิบของคุณที่นี่...&#10;print(&quot;Hello from POTATO HUB&quot;)"></textarea>
+      </section>
+
+      <!-- ปุ่มตรงกลาง -->
+      <button type="button" id="obfBtn" class="obf-btn">obfuscate</button>
+
+      <!-- ช่องที่ 2: สคริปต์ที่ป้องกันแล้ว(obfuscated) -->
+      <section>
+        <div class="section-top">
+          <label for="obfOutput" class="label">สคริปที่ป้องกันแล้ว(obfuscated)</label>
+          <div class="btn-group">
+            <button type="button" id="copyBtn" class="btn-light" disabled>คัดลอก (Copy)</button>
+          </div>
+        </div>
+        <textarea id="obfOutput" readonly placeholder="-- กดปุ่ม obfuscate เพื่อสร้างสคริปที่ป้องกันแล้ว..."></textarea>
+        <div class="footer-info">
+          <span>สถานะ: <span id="statusText" class="status-tag">รอการเข้ารหัส</span></span>
+          <span id="sizeInfo">ขนาด: 0 ตัวอักษร</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const rawInput = document.getElementById("rawInput");
+    const obfOutput = document.getElementById("obfOutput");
+    const clearBtn = document.getElementById("clearBtn");
+    const pasteBtn = document.getElementById("pasteBtn");
+    const obfBtn = document.getElementById("obfBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const statusText = document.getElementById("statusText");
+    const sizeInfo = document.getElementById("sizeInfo");
+
+    let isBusy = false;
+    let isReady = false;
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function randomVarName() {
+      return "P_" + randInt(1000, 9999) + "_" + randInt(10, 99);
+    }
+
+    function setControlsState({ busy = false, ready = false, status = "" }) {
+      isBusy = busy;
+      isReady = ready;
+
+      clearBtn.disabled = busy;
+      pasteBtn.disabled = busy;
+      obfBtn.disabled = busy;
+      copyBtn.disabled = busy || !ready;
+
+      if (busy) {
+        obfBtn.textContent = "obfuscating...";
+      } else {
+        obfBtn.textContent = "obfuscate";
+      }
+
+      if (status) {
+        statusText.textContent = status;
+      }
+    }
+
+    function obfuscateLuaSource(source) {
+      const encoder = new TextEncoder();
+      const bytes = encoder.encode(source);
+      const len = bytes.length;
+
+      const keyLen = 16;
+      const k1 = [];
+      const k2 = [];
+      for (let i = 0; i < keyLen; i++) {
+        k1.push(randInt(19, 247));
+        k2.push(randInt(13, 241));
+      }
+
+      const sA = randInt(17, 97);
+      const sB = randInt(23, 89);
+      let cA = sA;
+      let cB = sB;
+
+      const encrypted = new Array(len);
+      for (let i = 0; i < len; i++) {
+        const idx1 = i + 1;
+        const bVal = bytes[i];
+        const ka = k1[(idx1 - 1) % keyLen];
+        const kb = k2[(idx1 + sA) % keyLen];
+
+        const step1 = (bVal + ka + cA) % 256;
+        const mask = ((kb ^ cB) >>> 0) & 0xff;
+        const step2 = ((step1 ^ mask) >>> 0) & 0xff;
+
+        cA = (step2 + cB + idx1) % 256;
+        cB = ((step1 ^ cA) >>> 0) & 0xff;
+
+        encrypted[i] = step2;
+      }
+
+      const vEnv = randomVarName();
+      const vCh = randomVarName();
+      const vXor = randomVarName();
+      const vCc = randomVarName();
+      const vK1 = randomVarName();
+      const vK2 = randomVarName();
+      const vD = randomVarName();
+      const vOut = randomVarName();
+      const vA = randomVarName();
+      const vB = randomVarName();
+      const vI = randomVarName();
+      const vLd = randomVarName();
+
+      const escapedLoadstring = "loadstring"
+        .split("")
+        .map((ch) => "\" + ch.charCodeAt(0))
+        .join("");
+
+      return [
+        "--[[ Protected by POTATO HUB ]]
+",
+        `return(function(...)local ${vEnv}=(getfenv and getfenv())or _ENV;`,
+        `local ${vCh},${vXor},${vCc}=string.char,bit32.bxor,table.concat;`,
+        `if debug and debug.getinfo then local g=debug.getinfo(${vCh},"S");if g and g.what~="C"then while true do end end end;`,
+        `local ${vK1}={${k1.join(",")}};`,
+        `local ${vK2}={${k2.join(",")}};`,
+        `local ${vD}={${encrypted.join(",")}};`,
+        `local ${vOut}={};`,
+        `local ${vA},${vB}=${sA},${sB};`,
+        `for ${vI}=1,#${vD} do local c=${vD}[${vI}];`,
+        `local a,b=${vK1}[((${vI}-1)%${keyLen})+1],${vK2}[((${vI}+${sA})%${keyLen})+1];`,
+        `local s=${vXor}(c,${vXor}(b,${vB}));`,
+        `local r=(s-a-${vA})%256;if r<0 then r=r+256 end;`,
+        `${vA}=(c+${vB}+${vI})%256;`,
+        `${vB}=${vXor}(s,${vA});`,
+        `${vOut}[${vI}]=${vCh}(r);end;`,
+        `local ${vLd}=${vEnv}["${escapedLoadstring}"] or load;`,
+        `if ${vLd} then local f,e=${vLd}(${vCc}(${vOut}));if f then return f(...)else warn(e)end end;end)(...)`
+      ].join("");
+    }
+
+    clearBtn.addEventListener("click", () => {
+      if (isBusy) return;
+      rawInput.value = "";
+      obfOutput.value = "";
+      sizeInfo.textContent = "ขนาด: 0 ตัวอักษร";
+      setControlsState({ busy: false, ready: false, status: "ล้างข้อมูลแล้ว" });
+    });
+
+    pasteBtn.addEventListener("click", async () => {
+      if (isBusy) return;
+      try {
+        const text = await navigator.clipboard.readText();
+        rawInput.value = text;
+        setControlsState({ busy: false, ready: isReady, status: "วางจากคลิปบอร์ดแล้ว" });
+      } catch {
+        rawInput.focus();
+        setControlsState({
+          busy: false,
+          ready: isReady,
+          status: "เบราว์เซอร์บล็อกคลิปบอร์ด ให้กด Ctrl+V / วางเองในช่อง"
+        });
+      }
+    });
+
+    obfBtn.addEventListener("click", () => {
+      if (isBusy) return;
+      const src = rawInput.value;
+      if (!src || !src.trim()) {
+        obfOutput.value = "-- กรุณาใส่สคริปต์ดิบก่อนกด obfuscate";
+        sizeInfo.textContent = "ขนาด: 0 ตัวอักษร";
+        setControlsState({ busy: false, ready: false, status: "ยังไม่มีสคริปต์ดิบ" });
+        return;
+      }
+
+      obfOutput.value = "";
+      sizeInfo.textContent = "ขนาด: กำลังคำนวณ...";
+      setControlsState({ busy: true, ready: false, status: "obfuscating..." });
+
+      setTimeout(() => {
+        try {
+          const result = obfuscateLuaSource(src);
+          obfOutput.value = result;
+          sizeInfo.textContent = `ขนาด: ${result.length.toLocaleString()} ตัวอักษร`;
+          setControlsState({ busy: false, ready: true, status: "เสร็จสมบูรณ์ (พร้อมคัดลอก)" });
+        } catch (err) {
+          obfOutput.value = "-- เกิดข้อผิดพลาดระหว่างเข้ารหัส: " + err.message;
+          sizeInfo.textContent = "ขนาด: 0 ตัวอักษร";
+          setControlsState({ busy: false, ready: false, status: "เข้ารหัสไม่สำเร็จ" });
+        }
+      }, 60);
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (isBusy || !isReady || !obfOutput.value) return;
+      try {
+        await navigator.clipboard.writeText(obfOutput.value);
+      } catch {
+        obfOutput.select();
+        document.execCommand("copy");
+      }
+
+      const prevLabel = copyBtn.textContent;
+      copyBtn.textContent = "คัดลอกแล้ว!";
+      statusText.textContent = "คัดลอกสคริปต์ลงคลิปบอร์ดแล้ว";
+      setTimeout(() => {
+        if (!copyBtn.disabled) {
+          copyBtn.textContent = prevLabel;
+        }
+      }, 1200);
+    });
+  </script>
+</body>
+</html>
