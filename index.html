@@ -324,12 +324,11 @@
 
       const escapedLoadstring = "loadstring"
         .split("")
-        .map((ch) => "\" + ch.charCodeAt(0))
+        .map((ch) => "\\" + ch.charCodeAt(0))
         .join("");
 
       return [
-        "--[[ Protected by POTATO HUB ]]
-",
+        "--[[ Protected by POTATO HUB ]]\n",
         `return(function(...)local ${vEnv}=(getfenv and getfenv())or _ENV;`,
         `local ${vCh},${vXor},${vCc}=string.char,bit32.bxor,table.concat;`,
         `if debug and debug.getinfo then local g=debug.getinfo(${vCh},"S");if g and g.what~="C"then while true do end end end;`,
