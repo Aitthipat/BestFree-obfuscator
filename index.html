@@ -13,6 +13,7 @@
       --muted: #9a9a9a;
       --border: #ffffff;
       --border-dim: #3a3a3a;
+      --done: #4ade80;
     }
 
     * {
@@ -96,6 +97,7 @@
     .btn-group {
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     button {
@@ -115,7 +117,7 @@
 
     button:disabled {
       cursor: not-allowed;
-      opacity: 0.45;
+      opacity: 0.4;
       background: #222222 !important;
       color: #888888 !important;
       border-color: #444444 !important;
@@ -141,7 +143,7 @@
 
     textarea {
       width: 100%;
-      min-height: 150px;
+      min-height: 140px;
       resize: vertical;
       background: var(--box);
       color: var(--fg);
@@ -154,12 +156,28 @@
       outline: none;
     }
 
+    textarea.compact {
+      min-height: 82px;
+    }
+
     textarea:focus {
       border-color: var(--fg);
     }
 
     textarea::placeholder {
       color: var(--muted);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .action-row {
+        grid-template-columns: 1fr;
+      }
     }
 
     .obf-btn {
@@ -176,6 +194,20 @@
       background: #e6e6e6;
     }
 
+    .loadstring-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      letter-spacing: 0.3px;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1.5px solid var(--fg);
+    }
+
+    .loadstring-btn:hover:not(:disabled) {
+      background: #242424;
+    }
+
     .footer-info {
       display: flex;
       justify-content: space-between;
@@ -190,6 +222,142 @@
     .status-tag {
       color: var(--fg);
       font-weight: 700;
+    }
+
+    /* หน้าต่างแสดงสถานะการทำงานแบบ Step-by-Step */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1.5px solid var(--fg);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-dim);
+      padding-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--fg);
+    }
+
+    .step-badge {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--fg);
+      color: var(--bg);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: var(--box);
+      border: 1px solid var(--border-dim);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .step-item.active {
+      border-color: var(--fg);
+      color: var(--fg);
+      background: #232323;
+    }
+
+    .step-item.done {
+      border-color: #2f5e3e;
+      color: var(--fg);
+    }
+
+    .step-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-icon {
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .step-state-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .step-item.active .step-state-label {
+      color: var(--fg);
+    }
+
+    .step-item.done .step-state-label {
+      color: var(--done);
+    }
+
+    .modal-note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
     }
   </style>
 </head>
@@ -213,38 +381,112 @@
         <textarea id="rawInput" placeholder="-- วางโค้ด Lua ดิบของคุณที่นี่...&#10;print(&quot;Hello from POTATO HUB&quot;)"></textarea>
       </section>
 
-      <!-- ปุ่มตรงกลาง -->
-      <button type="button" id="obfBtn" class="obf-btn">obfuscate</button>
+      <!-- แถวปุ่มตรงกลาง -->
+      <div class="action-row">
+        <button type="button" id="obfBtn" class="obf-btn" disabled>obfuscate</button>
+        <button type="button" id="loadstringBtn" class="loadstring-btn" disabled>สร้าง loadstring</button>
+      </div>
 
       <!-- ช่องที่ 2: สคริปต์ที่ป้องกันแล้ว(obfuscated) -->
       <section>
         <div class="section-top">
-          <label for="obfOutput" class="label">สคริปที่ป้องกันแล้ว(obfuscated)</label>
+          <label for="obfOutput" class="label">2. สคริปที่ป้องกันแล้ว (Obfuscated)</label>
           <div class="btn-group">
             <button type="button" id="copyBtn" class="btn-light" disabled>คัดลอก (Copy)</button>
           </div>
         </div>
         <textarea id="obfOutput" readonly placeholder="-- กดปุ่ม obfuscate เพื่อสร้างสคริปที่ป้องกันแล้ว..."></textarea>
         <div class="footer-info">
-          <span>สถานะ: <span id="statusText" class="status-tag">รอการเข้ารหัส</span></span>
+          <span>สถานะ: <span id="statusText" class="status-tag">รอการใส่สคริปต์ดิบ</span></span>
           <span id="sizeInfo">ขนาด: 0 ตัวอักษร</span>
+        </div>
+      </section>
+
+      <!-- ช่องที่ 3: สคริปต์ loadstring (Pastefy) -->
+      <section>
+        <div class="section-top">
+          <label for="loadstringOutput" class="label">3. สคริป loadstring (Pastefy)</label>
+          <div class="btn-group">
+            <button type="button" id="copyLinkBtn" class="btn-dark" disabled>คัดลอกลิ้งค์</button>
+            <button type="button" id="copyScriptBtn" class="btn-light" disabled>คัดลอกสคริป</button>
+          </div>
+        </div>
+        <textarea id="loadstringOutput" class="compact" readonly placeholder='-- กดปุ่ม "สร้าง loadstring" เพื่ออัปโหลดเข้า Pastefy และสร้าง loadstring...'></textarea>
+        <div class="footer-info">
+          <span>ลิ้งค์ Pastefy Raw: <span id="pastefyUrlText" class="status-tag">ยังไม่มีลิ้งค์</span></span>
         </div>
       </section>
     </div>
   </main>
 
+  <!-- หน้าต่างสถานะ 3 ขั้นตอน -->
+  <div id="statusModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div id="modalTitle" class="modal-title">กำลังดำเนินการสร้าง Loadstring</div>
+        <div id="modalStepCounter" class="step-badge">ขั้นตอน 1 / 3</div>
+      </div>
+
+      <div class="step-list">
+        <div id="step1Item" class="step-item">
+          <div class="step-left">
+            <span id="step1Icon" class="step-icon">1</span>
+            <span>กำลัง obfuscate</span>
+          </div>
+          <span id="step1State" class="step-state-label">รอดำเนินการ</span>
+        </div>
+
+        <div id="step2Item" class="step-item">
+          <div class="step-left">
+            <span id="step2Icon" class="step-icon">2</span>
+            <span>กำลังใส่สคริปเข้า pastefy</span>
+          </div>
+          <span id="step2State" class="step-state-label">รอดำเนินการ</span>
+        </div>
+
+        <div id="step3Item" class="step-item">
+          <div class="step-left">
+            <span id="step3Icon" class="step-icon">3</span>
+            <span>กำลังสร้าง loadstring</span>
+          </div>
+          <span id="step3State" class="step-state-label">รอดำเนินการ</span>
+        </div>
+      </div>
+
+      <div id="modalNote" class="modal-note">กำลังทำงานตามลำดับ กรุณารอสักครู่...</div>
+    </div>
+  </div>
+
   <script>
     const rawInput = document.getElementById("rawInput");
     const obfOutput = document.getElementById("obfOutput");
+    const loadstringOutput = document.getElementById("loadstringOutput");
+
     const clearBtn = document.getElementById("clearBtn");
     const pasteBtn = document.getElementById("pasteBtn");
     const obfBtn = document.getElementById("obfBtn");
+    const loadstringBtn = document.getElementById("loadstringBtn");
+
     const copyBtn = document.getElementById("copyBtn");
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
+    const copyScriptBtn = document.getElementById("copyScriptBtn");
+
     const statusText = document.getElementById("statusText");
     const sizeInfo = document.getElementById("sizeInfo");
+    const pastefyUrlText = document.getElementById("pastefyUrlText");
+
+    const statusModal = document.getElementById("statusModal");
+    const modalStepCounter = document.getElementById("modalStepCounter");
+    const modalNote = document.getElementById("modalNote");
 
     let isBusy = false;
-    let isReady = false;
+    let isObfReady = false;
+    let isLoadstringReady = false;
+    let currentPastefyRawUrl = "";
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
 
     function randInt(min, max) {
       return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -254,24 +496,58 @@
       return "P_" + randInt(1000, 9999) + "_" + randInt(10, 99);
     }
 
-    function setControlsState({ busy = false, ready = false, status = "" }) {
-      isBusy = busy;
-      isReady = ready;
+    function hasRawScript() {
+      return rawInput.value.trim().length > 0;
+    }
 
-      clearBtn.disabled = busy;
-      pasteBtn.disabled = busy;
-      obfBtn.disabled = busy;
-      copyBtn.disabled = busy || !ready;
+    function syncButtons() {
+      const hasInput = hasRawScript();
 
-      if (busy) {
-        obfBtn.textContent = "obfuscating...";
-      } else {
-        obfBtn.textContent = "obfuscate";
+      clearBtn.disabled = isBusy;
+      pasteBtn.disabled = isBusy;
+      obfBtn.disabled = isBusy || !hasInput;
+      loadstringBtn.disabled = isBusy || !hasInput;
+
+      copyBtn.disabled = isBusy || !isObfReady;
+      copyLinkBtn.disabled = isBusy || !isLoadstringReady || !currentPastefyRawUrl;
+      copyScriptBtn.disabled = isBusy || !isLoadstringReady || !loadstringOutput.value;
+    }
+
+    function setStepVisual(stepNum, state) {
+      const item = document.getElementById(`step${stepNum}Item`);
+      const icon = document.getElementById(`step${stepNum}Icon`);
+      const label = document.getElementById(`step${stepNum}State`);
+
+      item.classList.remove("active", "done");
+
+      if (state === "waiting") {
+        icon.innerHTML = String(stepNum);
+        label.textContent = "รอดำเนินการ";
+      } else if (state === "active") {
+        item.classList.add("active");
+        icon.innerHTML = '<span class="spinner"></span>';
+        label.textContent = "กำลังทำ...";
+        modalStepCounter.textContent = `ขั้นตอน ${stepNum} / 3`;
+      } else if (state === "done") {
+        item.classList.add("done");
+        icon.innerHTML = "✓";
+        label.textContent = "เสร็จแล้ว";
       }
+    }
 
-      if (status) {
-        statusText.textContent = status;
-      }
+    function openProgressModal() {
+      setStepVisual(1, "waiting");
+      setStepVisual(2, "waiting");
+      setStepVisual(3, "waiting");
+      modalStepCounter.textContent = "ขั้นตอน 1 / 3";
+      modalNote.textContent = "กำลังเข้ารหัสสคริปต์ก่อนส่งไปยัง Pastefy...";
+      statusModal.classList.add("open");
+      statusModal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeProgressModal() {
+      statusModal.classList.remove("open");
+      statusModal.setAttribute("aria-hidden", "true");
     }
 
     function obfuscateLuaSource(source) {
@@ -349,12 +625,80 @@
       ].join("");
     }
 
+    async function uploadToPastefy(scriptContent) {
+      const response = await fetch("https://pastefy.app/api/v2/paste", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          title: "POTATO HUB Protected Script",
+          content: scriptContent,
+          visibility: "UNLISTED",
+          type: "PASTE"
+        })
+      });
+
+      if (!response.ok) {
+        const errText = await response.text().catch(() => "");
+        throw new Error(`Pastefy ตอบกลับสถานะ ${response.status} ${errText}`.trim());
+      }
+
+      const data = await response.json();
+      const pasteObj = data && data.paste ? data.paste : data;
+      const pasteId = pasteObj && pasteObj.id ? pasteObj.id : null;
+
+      if (!pasteId) {
+        throw new Error("ไม่ได้รับรหัส Paste ID จาก Pastefy");
+      }
+
+      return `https://pastefy.app/${pasteId}/raw`;
+    }
+
+    async function copyTextSafe(text, buttonEl, doneMessage) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+      }
+
+      const prevText = buttonEl.textContent;
+      buttonEl.textContent = "คัดลอกแล้ว!";
+      statusText.textContent = doneMessage;
+      setTimeout(() => {
+        if (!buttonEl.disabled) {
+          buttonEl.textContent = prevText;
+        }
+      }, 1200);
+    }
+
+    rawInput.addEventListener("input", () => {
+      if (!hasRawScript()) {
+        statusText.textContent = "รอการใส่สคริปต์ดิบ";
+      } else if (!isBusy) {
+        statusText.textContent = "พร้อมทำงาน";
+      }
+      syncButtons();
+    });
+
     clearBtn.addEventListener("click", () => {
       if (isBusy) return;
       rawInput.value = "";
       obfOutput.value = "";
+      loadstringOutput.value = "";
+      currentPastefyRawUrl = "";
+      isObfReady = false;
+      isLoadstringReady = false;
       sizeInfo.textContent = "ขนาด: 0 ตัวอักษร";
-      setControlsState({ busy: false, ready: false, status: "ล้างข้อมูลแล้ว" });
+      pastefyUrlText.textContent = "ยังไม่มีลิ้งค์";
+      statusText.textContent = "ล้างข้อมูลแล้ว";
+      syncButtons();
     });
 
     pasteBtn.addEventListener("click", async () => {
@@ -362,63 +706,128 @@
       try {
         const text = await navigator.clipboard.readText();
         rawInput.value = text;
-        setControlsState({ busy: false, ready: isReady, status: "วางจากคลิปบอร์ดแล้ว" });
+        statusText.textContent = "วางจากคลิปบอร์ดแล้ว";
       } catch {
         rawInput.focus();
-        setControlsState({
-          busy: false,
-          ready: isReady,
-          status: "เบราว์เซอร์บล็อกคลิปบอร์ด ให้กด Ctrl+V / วางเองในช่อง"
-        });
+        statusText.textContent = "เบราว์เซอร์บล็อกคลิปบอร์ด ให้กดวางเองในช่องที่ 1";
       }
+      syncButtons();
     });
 
-    obfBtn.addEventListener("click", () => {
-      if (isBusy) return;
-      const src = rawInput.value;
-      if (!src || !src.trim()) {
-        obfOutput.value = "-- กรุณาใส่สคริปต์ดิบก่อนกด obfuscate";
-        sizeInfo.textContent = "ขนาด: 0 ตัวอักษร";
-        setControlsState({ busy: false, ready: false, status: "ยังไม่มีสคริปต์ดิบ" });
-        return;
-      }
+    obfBtn.addEventListener("click", async () => {
+      if (isBusy || !hasRawScript()) return;
 
+      isBusy = true;
+      isObfReady = false;
+      obfBtn.textContent = "obfuscating...";
       obfOutput.value = "";
       sizeInfo.textContent = "ขนาด: กำลังคำนวณ...";
-      setControlsState({ busy: true, ready: false, status: "obfuscating..." });
+      statusText.textContent = "obfuscating...";
+      syncButtons();
 
-      setTimeout(() => {
-        try {
-          const result = obfuscateLuaSource(src);
-          obfOutput.value = result;
-          sizeInfo.textContent = `ขนาด: ${result.length.toLocaleString()} ตัวอักษร`;
-          setControlsState({ busy: false, ready: true, status: "เสร็จสมบูรณ์ (พร้อมคัดลอก)" });
-        } catch (err) {
-          obfOutput.value = "-- เกิดข้อผิดพลาดระหว่างเข้ารหัส: " + err.message;
-          sizeInfo.textContent = "ขนาด: 0 ตัวอักษร";
-          setControlsState({ busy: false, ready: false, status: "เข้ารหัสไม่สำเร็จ" });
-        }
-      }, 60);
-    });
+      await sleep(60);
 
-    copyBtn.addEventListener("click", async () => {
-      if (isBusy || !isReady || !obfOutput.value) return;
       try {
-        await navigator.clipboard.writeText(obfOutput.value);
-      } catch {
-        obfOutput.select();
-        document.execCommand("copy");
+        const result = obfuscateLuaSource(rawInput.value);
+        obfOutput.value = result;
+        isObfReady = true;
+        sizeInfo.textContent = `ขนาด: ${result.length.toLocaleString()} ตัวอักษร`;
+        statusText.textContent = "เสร็จสมบูรณ์ (พร้อมคัดลอก)";
+      } catch (err) {
+        obfOutput.value = "-- เกิดข้อผิดพลาดระหว่างเข้ารหัส: " + err.message;
+        sizeInfo.textContent = "ขนาด: 0 ตัวอักษร";
+        statusText.textContent = "เข้ารหัสไม่สำเร็จ";
+      } finally {
+        isBusy = false;
+        obfBtn.textContent = "obfuscate";
+        syncButtons();
       }
-
-      const prevLabel = copyBtn.textContent;
-      copyBtn.textContent = "คัดลอกแล้ว!";
-      statusText.textContent = "คัดลอกสคริปต์ลงคลิปบอร์ดแล้ว";
-      setTimeout(() => {
-        if (!copyBtn.disabled) {
-          copyBtn.textContent = prevLabel;
-        }
-      }, 1200);
     });
+
+    loadstringBtn.addEventListener("click", async () => {
+      if (isBusy || !hasRawScript()) return;
+
+      isBusy = true;
+      isObfReady = false;
+      isLoadstringReady = false;
+      currentPastefyRawUrl = "";
+      obfOutput.value = "";
+      loadstringOutput.value = "";
+      pastefyUrlText.textContent = "กำลังสร้าง...";
+      loadstringBtn.textContent = "กำลังสร้าง...";
+      syncButtons();
+
+      openProgressModal();
+
+      try {
+        // ขั้นตอนที่ 1: กำลัง obfuscate
+        setStepVisual(1, "active");
+        modalNote.textContent = "ขั้นตอนที่ 1/3: กำลังเข้ารหัสสคริปต์ (Obfuscate)...";
+        statusText.textContent = "ขั้นตอน 1/3: กำลัง obfuscate";
+        await sleep(280);
+
+        const obfuscatedCode = obfuscateLuaSource(rawInput.value);
+        obfOutput.value = obfuscatedCode;
+        isObfReady = true;
+        sizeInfo.textContent = `ขนาด: ${obfuscatedCode.length.toLocaleString()} ตัวอักษร`;
+        setStepVisual(1, "done");
+
+        // ขั้นตอนที่ 2: กำลังใส่สคริปเข้า pastefy
+        setStepVisual(2, "active");
+        modalNote.textContent = "ขั้นตอนที่ 2/3: กำลังอัปโหลดสคริปต์เข้า Pastefy...";
+        statusText.textContent = "ขั้นตอน 2/3: กำลังใส่สคริปเข้า pastefy";
+        await sleep(220);
+
+        const rawUrl = await uploadToPastefy(obfuscatedCode);
+        currentPastefyRawUrl = rawUrl;
+        pastefyUrlText.textContent = rawUrl;
+        setStepVisual(2, "done");
+
+        // ขั้นตอนที่ 3: กำลังสร้าง loadstring
+        setStepVisual(3, "active");
+        modalNote.textContent = "ขั้นตอนที่ 3/3: กำลังประกอบสคริปต์ loadstring...";
+        statusText.textContent = "ขั้นตอน 3/3: กำลังสร้าง loadstring";
+        await sleep(320);
+
+        const finalLoadstring = `loadstring(game:HttpGet("${rawUrl}"))()`;
+        loadstringOutput.value = finalLoadstring;
+        isLoadstringReady = true;
+        setStepVisual(3, "done");
+
+        modalNote.textContent = "เสร็จสมบูรณ์! กำลังแสดงผลลัพธ์ในช่องที่ 3...";
+        statusText.textContent = "สร้าง loadstring เสร็จสมบูรณ์";
+        await sleep(450);
+        closeProgressModal();
+      } catch (err) {
+        modalNote.textContent = "เกิดข้อผิดพลาด: " + err.message;
+        statusText.textContent = "สร้าง loadstring ไม่สำเร็จ";
+        pastefyUrlText.textContent = "อัปโหลดไม่สำเร็จ";
+        loadstringOutput.value = `-- เกิดข้อผิดพลาด: ${err.message}`;
+        await sleep(1600);
+        closeProgressModal();
+      } finally {
+        isBusy = false;
+        loadstringBtn.textContent = "สร้าง loadstring";
+        syncButtons();
+      }
+    });
+
+    copyBtn.addEventListener("click", () => {
+      if (isBusy || !isObfReady || !obfOutput.value) return;
+      copyTextSafe(obfOutput.value, copyBtn, "คัดลอกสคริปต์ที่ป้องกันแล้วลงคลิปบอร์ด");
+    });
+
+    copyLinkBtn.addEventListener("click", () => {
+      if (isBusy || !isLoadstringReady || !currentPastefyRawUrl) return;
+      copyTextSafe(currentPastefyRawUrl, copyLinkBtn, "คัดลอกลิ้งค์ Pastefy Raw แล้ว");
+    });
+
+    copyScriptBtn.addEventListener("click", () => {
+      if (isBusy || !isLoadstringReady || !loadstringOutput.value) return;
+      copyTextSafe(loadstringOutput.value, copyScriptBtn, "คัดลอกสคริปต์ loadstring แล้ว");
+    });
+
+    syncButtons();
   </script>
 </body>
 </html>
